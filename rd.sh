@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # rd.sh — LANGKAH NOL setelah Ubuntu terpasang: RustDesk unattended supaya sisa setup bisa dari jarak jauh.
 #   wget -qO- amindamaru.github.io/sppg-bgn-kit/rd.sh | bash
+#   (lewat SSH tanpa mengetik password permanen: RD_TANPA_PW=1 — password diset kemudian di layar)
 # Memasang: RustDesk (autostart) + password permanen + hanya-password (tanpa Accept) + tanpa monitor (headless),
 # openssh-server (untuk SSH lewat TCP Tunneling RustDesk). Tidak berisi rahasia; password diketik di layar.
 set -u
@@ -30,6 +31,10 @@ fi
 sudo DEBIAN_FRONTEND=noninteractive apt-get install -y openssh-server >/dev/null 2>&1 && ok "openssh-server" || no "openssh-server gagal (tidak wajib)"
 sudo systemctl enable --now rustdesk.service >/dev/null 2>&1 && ok "RustDesk jalan otomatis saat boot"
 
+if [ "${RD_TANPA_PW:-}" = 1 ]; then
+  # dipasang teknisi lewat SSH (13 Des 2026): password permanen diketik pemilik sendiri di layar, bukan lewat SSH
+  no "password permanen BELUM diset — di layar Mini PC: Terminal  sudo rustdesk --password '<password>'  atau kit menu 10"
+else
 while true; do
   read -rsp "  Password PERMANEN RustDesk (min. 8, dari Sinar Lestari): " P1; echo
   read -rsp "  Ulangi                                              : " P2; echo
@@ -38,6 +43,7 @@ while true; do
 done
 sudo rustdesk --password "$P1" >/dev/null 2>&1 && ok "password permanen diset" || no "gagal set password (Settings > Security)"
 unset P1 P2
+fi
 G=0
 for kv in "approve-mode password" "verification-method use-permanent-password" "allow-linux-headless Y"; do
   sudo rustdesk --option $kv >/dev/null 2>&1 || G=1
