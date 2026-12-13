@@ -44,7 +44,8 @@ set -o pipefail
 openssl rand -hex 32 > "$T/kunci.bin" && [ -s "$T/kunci.bin" ] || gagal "kunci acak gagal"
 tar czf - -C "$D" . | openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -pass file:"$T/kunci.bin" -out "$T/data.enc" && [ -s "$T/data.enc" ] || gagal "enkripsi gagal"
 openssl pkeyutl -encrypt -pubin -inkey "$T/pub.pem" -pkeyopt rsa_padding_mode:oaep -in "$T/kunci.bin" -out "$T/kunci.enc" && [ -s "$T/kunci.enc" ] || gagal "penguncian gagal"
-openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass file:"$T/kunci.bin" -in "$T/data.enc" | tar tzf - | grep -q tailscale-lib.tgz || gagal "uji buka gagal"
+openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass file:"$T/kunci.bin" -in "$T/data.enc" | tar tzf - > "$T/daftar.txt" \
+  && grep -q tailscale-lib.tgz "$T/daftar.txt" || gagal "uji buka gagal"
 OUT="$HOME/cadangan-bgn-$SITE-$(date +%Y%m%d-%H%M).bgnbak"
 tar cf "$OUT" -C "$T" kunci.enc data.enc || gagal "gagal menulis file"
 echo
