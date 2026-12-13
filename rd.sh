@@ -2,7 +2,7 @@
 # rd.sh — LANGKAH NOL setelah Ubuntu terpasang: RustDesk unattended supaya sisa setup bisa dari jarak jauh.
 #   wget -qO- amindamaru.github.io/sppg-bgn-kit/rd.sh | bash
 #   (lewat SSH tanpa mengetik password permanen: RD_TANPA_PW=1 — password diset kemudian di layar)
-# Memasang: RustDesk (autostart) + password permanen + hanya-password (tanpa Accept) + tanpa monitor (headless),
+# Memasang: RustDesk (autostart) + Xorg/auto-login + direct IP + password permanen + hanya-password (tanpa Accept) + tanpa monitor (headless),
 # openssh-server (untuk SSH lewat TCP Tunneling RustDesk). Tidak berisi rahasia; password diketik di layar.
 set -u
 ok(){ printf '  \033[32m✓\033[0m %s\n' "$*"; }
@@ -50,11 +50,31 @@ for kv in "approve-mode password" "verification-method use-permanent-password" "
 done
 [ $G = 0 ] && ok "hanya password permanen (tanpa Accept), boleh tanpa monitor" \
   || no "opsi gagal — manual: Settings > Security > Approve mode = Password, Use permanent password"
+sudo rustdesk --option direct-server Y >/dev/null 2>&1 && ok "direct IP access (LAN, port 21118)"
+# Wayland = RustDesk minta orang di layar memilih layar (13 Des 2026, unit HL9IAHQE) -> Xorg + auto-login
+GDM=/etc/gdm3/custom.conf
+if [ -f "$GDM" ]; then
+  sudo cp -n "$GDM" "$GDM.asli" 2>/dev/null
+  sudo python3 - "$GDM" "$USER" <<'PY'
+import sys, configparser
+p, u = sys.argv[1], sys.argv[2]
+c = configparser.ConfigParser(strict=False, interpolation=None); c.optionxform = str
+c.read(p)
+if not c.has_section("daemon"): c.add_section("daemon")
+c.set("daemon", "WaylandEnable", "false")
+c.set("daemon", "AutomaticLoginEnable", "true")
+c.set("daemon", "AutomaticLogin", u)
+with open(p, "w") as f: c.write(f)
+PY
+  ok "sesi Xorg + auto-login '$USER' (berlaku setelah RESTART)"
+  RESTART=1
+fi
 sudo systemctl restart rustdesk.service >/dev/null 2>&1
 sleep 3
 ID="$(sudo rustdesk --get-id 2>/dev/null | tail -1)"
 echo
 printf '  \033[1mID RustDesk: %s\033[0m\n' "${ID:-buka aplikasi RustDesk untuk melihat ID}"
 echo "  Kirim ID ini ke Sinar Lestari (WA). Password JANGAN dikirim lewat chat."
+[ "${RESTART:-0}" = 1 ] && echo "  RESTART Mini PC sekali (sudo reboot) supaya remote tidak tertahan pesan Wayland."
 }
 utama </dev/tty
