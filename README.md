@@ -6,7 +6,9 @@ dengan password kit.
 Pasang / perbarui di Mini PC (Ubuntu):
 
 ```
-curl -fsSL amindamaru.github.io/sppg-bgn-kit/pasang.sh | bash
+wget -qO- amindamaru.github.io/sppg-bgn-kit/pasang.sh | bash
 ```
+
+(Ubuntu baru tidak membawa curl; bila curl ada: `curl -fsSL amindamaru.github.io/sppg-bgn-kit/pasang.sh | bash`)
 
 Lalu buka: Show Apps › **SPPG BGN** atau Terminal `sppg-bgn`.

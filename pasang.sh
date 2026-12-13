@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # pasang.sh — pasang / perbarui alat setup SPPG BGN langsung dari GitHub (tanpa flashdisk).
-#   curl -fsSL amindamaru.github.io/sppg-bgn-kit/pasang.sh | bash
+#   wget -qO- amindamaru.github.io/sppg-bgn-kit/pasang.sh | bash   (atau curl -fsSL ... | bash)
 # Isi kit TERENKRIPSI (AES-256, password kit tim kami); repo ini hanya berisi file terkunci.
 set -eu
 RAW="https://raw.githubusercontent.com/Amindamaru/sppg-bgn-kit/main"
