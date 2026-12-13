@@ -18,3 +18,11 @@ wget -qO- amindamaru.github.io/sppg-bgn-kit/pasang.sh | bash
 (Ubuntu baru tidak membawa curl; bila curl ada: `curl -fsSL amindamaru.github.io/sppg-bgn-kit/pasang.sh | bash`)
 
 Lalu buka: Show Apps › **SPPG BGN** atau Terminal `sppg-bgn`.
+
+## Cadangan identitas BGN (tanpa kit)
+```
+wget -qO- amindamaru.github.io/sppg-bgn-kit/cadang.sh | bash
+```
+Membuat satu file terenkripsi `~/cadangan-bgn-<site>-<tanggal>.bgnbak` (hanya membaca perangkat). Kirim file itu ke
+teknisi lewat WA sebagai Dokumen; hanya kunci kantor yang bisa membukanya.
+
