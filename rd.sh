@@ -33,7 +33,7 @@ sudo systemctl enable --now rustdesk.service >/dev/null 2>&1 && ok "RustDesk jal
 
 if [ "${RD_TANPA_PW:-}" = 1 ]; then
   # dipasang teknisi lewat SSH (13 Des 2026): password permanen diketik pemilik sendiri di layar, bukan lewat SSH
-  no "password permanen BELUM diset — di layar Mini PC: Terminal  sudo rustdesk --password '<password>'  atau kit menu 10"
+  no "password permanen BELUM diset — di layar Mini PC: Terminal  sudo rustdesk --password '<password>'  atau kit menu 4.3"
 else
 while true; do
   read -rsp "  Password PERMANEN RustDesk (min. 8, dari Sinar Lestari): " P1; echo
@@ -41,7 +41,7 @@ while true; do
   [ "$P1" = "$P2" ] && [ ${#P1} -ge 8 ] && break
   no "tidak sama / kurang dari 8 karakter"
 done
-sudo rustdesk --password "$P1" >/dev/null 2>&1 && ok "password permanen diset" || no "gagal set password (Settings > Security)"
+sudo rustdesk --password "$P1" 2>/dev/null </dev/null | grep -q 'Done!' && ok "password permanen diset" || no "gagal set password (Settings > Security)"
 unset P1 P2
 fi
 G=0
